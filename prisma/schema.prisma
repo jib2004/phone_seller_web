@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN 
+}
+
+model Admin{
+  id String @id @default(uuid())
+  fullname String 
+  email String @unique 
+  password String 
+  role Role @default(ADMIN)
+  admin_reg_code String @unique
+  preferences AdminPrefernces?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AdminPrefernces {
+  id String @id @default(uuid())
+  admin Admin @relation(fields: [adminId], references: [id])
+  adminId String @unique
+  email_notifications Boolean @default(true)
+  order_notifications Boolean @default(true)
+  low_stock_alerts Boolean @default(true)
+  maintenance_mode Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product{
+  id String @id @default(uuid())
+  name String
+  description String
+  price Float?
+  originalPrice Float
+  imageUrl String
+  brand String
+  memory String
+  storage String
+  camera String?
+  battery String
+  operatingSystem String?
+  display String?
+  processor String?
+  color String[]
+  instock Boolean @default(true)
+  rating Float[] @default([])
+  numReviews Int? @default(0)
+  orders Orders[] @relation(name: "ProductOrders")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([name, brand, storage, color,price])
+  
+}
+
+model Orders{
+  id String @id @default(uuid())
+  product Product @relation(fields: [productId], references: [id], name: "ProductOrders")
+  productId String
+  totalPrice Float
+  userId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
